@@ -1,7 +1,7 @@
 ---
 title: "Test — the contract and security tests"
 type: workflow
-updated: 2026-11-08
+updated: 2026-11-28
 sources: [MCP_Client/server/tests/, MCP_Client/server/package.json, ../.claude/run-tests.ps1, MCP_Client/.mcpbignore]
 related: [../decisions/0003-rpc-contract-tests.md, ../decisions/0008-one-job-at-a-time.md, ../decisions/0009-local-access-token.md, ../decisions/0010-send-code-and-screenshot.md, ../decisions/0011-logs-in-local-temp-nothing-under-acc.md, ../concepts/rpc-contract.md, smoke-test.md]
 tags: [testing]
@@ -27,6 +27,7 @@ No `npm install` is needed: the tests use only `node:test` and read files. Green
 | `tests/access-token.test.mjs` | both halves name the same token file in the user's settings folder; the token is random, issued at start and revoked at stop; every route but the health check is checked before routing; constant-time comparison ([0009](../decisions/0009-local-access-token.md)) |
 | `tests/code-and-screenshot.test.mjs` | the dependency resolver (`InstallDependencyResolver`) installed before Roslyn loads, compile before the UI-thread run, scripts never logged or written, the screenshot a bounded PNG in memory ([0010](../decisions/0010-send-code-and-screenshot.md)) |
 | `tests/job-protocol.test.mjs` | the client's job protocol against a fake AI Modeler that demands the token (an immediate reply, a job followed to its end, a job past the budget, cancelled, busy, nothing listening, no answer, a stale token), and that the time budgets nest from `RpcJobs.cs` to the host's 60 s ([0008](../decisions/0008-one-job-at-a-time.md)) |
+| `tests/mcp-names.test.mjs` | the MCP entry is `cem-navisworksmcp-local` in `.mcp.json` and the tracked `.claude/settings.local.json`; the server names itself `cem-navisworksmcp` in `serverInfo`, the `.dxt` manifest and `package.json` (root 0050, [CEM_Workspace#12](../sources/issues/CEMENGAL-CEM_Workspace-12.md)) |
 | `tests/job-server.test.mjs` | read from the C# sources: only the job tools skip the one-job rule, every request goes through `RpcJobs`, no controller uses a fixed timeout, a UI-thread failure is not re-run, stopping cancels the job ([0008](../decisions/0008-one-job-at-a-time.md)) |
 
 56 tests since 2026-11-05 (51 since [0011](../decisions/0011-logs-in-local-temp-nothing-under-acc.md), 54 since `logging-never-throws`), all green (`rpc-contract` also checks that `index.js` parses: a comment

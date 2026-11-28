@@ -4,7 +4,7 @@ A fork of `kikki/MCP-Add-in-Autodesk_Navisworks_Manage_2026`, ported to **Navisw
 **CEM_NavisIAModeler** (the AI Modeler), as CEM_RevitMCP became CEM_IAModeler: a C# server
 (`MCP_Server/CEM_NavisIAModeler`) that runs a local HTTP/RPC server inside Navisworks, hosted by
 CEM_NavisworksAPI's Cemengal ribbon (**AI → AI Modeler**), and a Node MCP client
-(`MCP_Client/server/index.js`, `cem-navis-aimodeler`) that lets an AI agent such as Claude call it.
+(`MCP_Client/server/index.js`, `cem-navisworksmcp`; MCP entry `cem-navisworksmcp-local`) that lets an AI agent such as Claude call it.
 
 **Read [docs/index.md](docs/index.md) ("Start here") before planning or editing**, then the pages it
 names. The wiki holds the conventions, the decisions and their reasons, and the known gaps. The

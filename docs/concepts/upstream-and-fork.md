@@ -1,7 +1,7 @@
 ---
 title: "Upstream and fork — what is theirs, what is ours"
 type: concept
-updated: 2026-10-11
+updated: 2026-11-28
 sources: [README.md, LICENSE, "git log upstream/main"]
 related: [../decisions/0004-minimal-divergence-from-upstream.md, ../sources/commits/2025-09.md, ../sources/commits/2026-10.md]
 tags: [fork, upstream]
@@ -48,7 +48,7 @@ At the user's request the fork got CEM_RevitMCP's treatment
 ([0006](../decisions/0006-renamed-and-hosted-by-cem-ribbonui.md)): `waabe_navi_mcp_server` →
 `CEM_NavisIAModeler`, `waabe_navi_shared` → `CEM_NavisIAModeler_Shared`, `waabe_navi_mcp` →
 `CEM_NavisIAModeler_Ribbon` (standalone only), `waabe_navi_mcp.sln` → `CEM_NavisworksMCP.sln`, the client
-→ `cem-navis-aimodeler`, namespaces included. CEM_NavisworksAPI's ribbon hosts the server; both halves
+→ `cem-navis-aimodeler` (since 2026-11-28 `cem-navisworksmcp`, after the repo, root 0050), namespaces included. CEM_NavisworksAPI's ribbon hosts the server; both halves
 default to port 8765; the clash snapshot bug was fixed.
 
 ## Syncing from upstream

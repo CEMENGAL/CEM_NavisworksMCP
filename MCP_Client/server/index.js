@@ -15,7 +15,7 @@ import { callRpc, awaitJob, JobPending, pendingText } from './navis-rpc.js'; // 
 class NavisworksMCPServer {
     constructor() {
         this.server = new Server(
-            { name: 'cem-navis-aimodeler', version: '1.0.0' }, // Cemengal: was waabe-navisworks-mcp
+            { name: 'cem-navisworksmcp', version: '1.0.0' }, // Cemengal: was waabe-navisworks-mcp; named after the repo (root 0050)
             { capabilities: { tools: {} } }
         );
 

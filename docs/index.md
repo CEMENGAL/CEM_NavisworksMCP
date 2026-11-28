@@ -1,7 +1,7 @@
 ---
 title: "CEM_NavisworksMCP wiki — index"
 type: index
-updated: 2026-11-08
+updated: 2026-11-28
 sources: [README.md, MCP_Server/README.md, MCP_Client/README.md]
 related: [overview.md, log.md]
 tags: [index]
@@ -15,7 +15,7 @@ tags: [index]
 `kikki/MCP-Add-in-Autodesk_Navisworks_Manage_2026`**, ported to Navisworks Manage 2027 and renamed **CEM_NavisIAModeler** (the AI Modeler). Its server
 (`MCP_Server/CEM_NavisIAModeler`) runs an HTTP/RPC server on `127.0.0.1:8765` inside Navisworks, started
 from the Cemengal tab's **AI → AI Modeler** button (CEM_NavisworksAPI hosts it); a Node MCP client
-(`MCP_Client/server/index.js`, `cem-navis-aimodeler`) lets an AI agent call it. Upstream vs our parts:
+(`MCP_Client/server/index.js`, `cem-navisworksmcp`; MCP entry `cem-navisworksmcp-local`) lets an AI agent call it. Upstream vs our parts:
 [upstream and fork](concepts/upstream-and-fork.md).
 
 **2. Hard rules.** Each links to its reason.
@@ -86,7 +86,7 @@ update. Lint with `python ../../tools/wiki/wiki_lint.py .`. The message is one l
 - [rpc-server](modules/rpc-server.md): `CEM_NavisIAModeler`, the host entry point, HTTP listener, router, controllers and backends.
 - [shared](modules/shared.md): `CEM_NavisIAModeler_Shared`, the service registry and logging.
 - [addin-ribbon](modules/addin-ribbon.md): `CEM_NavisIAModeler_Ribbon`, upstream's ribbon tab, for standalone use only.
-- [node-client](modules/node-client.md): `MCP_Client/server/index.js` (`cem-navis-aimodeler`), the MCP tools, the `.dxt` package.
+- [node-client](modules/node-client.md): `MCP_Client/server/index.js` (`cem-navisworksmcp`), the MCP tools, the `.dxt` package.
 
 ### Concepts
 
@@ -126,6 +126,7 @@ update. Lint with `python ../../tools/wiki/wiki_lint.py .`. The message is one l
 - [CEM_API#74](sources/issues/CEM-EnriqueRuiz-CEM_API-74.md): one shared request layer per language; here, the C# rule and the 2026-10-11 review (open).
 - [CEM_API#82](sources/issues/CEM-EnriqueRuiz-CEM_API-82.md): "Borrar logs in ACC de los MCP": the file-write audit, the log in a self-cleaning local temp folder, settings never in temp (0011).
 - [CEM_CSharpExtended#1](sources/issues/CEMENGAL-CEM_CSharpExtended-1.md): C# libraries mirror the native one (root 0041); here, the compile migration to the new names only.
+- [CEM_Workspace#12](sources/issues/CEMENGAL-CEM_Workspace-12.md): the MCP names follow the repo (root 0050): the entry `navisworks` → `cem-navisworksmcp-local`, the server `cem-navis-aimodeler` → `cem-navisworksmcp`.
 - [CEM_Workspace#5](sources/issues/CEMENGAL-CEM_Workspace-5.md): the MCPs for the modelling agent; here, QA-10, logging that never throws on a junctioned temp folder (0011).
 - [commits 2025-09](sources/commits/2025-09.md): the upstream proof of concept (29 commits, 2025-09-22).
 - [commits 2026-10](sources/commits/2026-10.md): the Cemengal fork, the 2027 port, the rename and the hosting.

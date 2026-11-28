@@ -1,6 +1,6 @@
 {
   "enabledMcpjsonServers": [
     "qmd",
-    "navisworks"
+    "cem-navisworksmcp-local"
   ]
 }

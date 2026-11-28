@@ -2,7 +2,7 @@
 
 A fork of `kikki/MCP-Add-in-Autodesk_Navisworks_Manage_2026`, ported to Navisworks Manage 2027 and renamed
 CEM_NavisIAModeler: a C# server (`MCP_Server/CEM_NavisIAModeler`, hosted by CEM_NavisworksAPI's ribbon) and
-a Node MCP client (`MCP_Client/server/`, `cem-navis-aimodeler`).
+a Node MCP client (`MCP_Client/server/`, `cem-navisworksmcp`; MCP entry `cem-navisworksmcp-local`).
 
 1. **Read [docs/index.md](docs/index.md) ("Start here") first**, then the pages its "Before you
    change X" table names. The wiki holds the conventions, the decisions and why, and the known gaps.

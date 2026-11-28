@@ -1,5 +1,5 @@
 {
-  "name": "cem-navis-aimodeler",
+  "name": "cem-navisworksmcp",
   "version": "1.0.0",
   "description": "Navisworks MCP Server for Element Queries",
   "main": "index.js",
