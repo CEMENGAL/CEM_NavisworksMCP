@@ -20,10 +20,14 @@ test('.mcp.json declares the entry as cem-navisworksmcp-local, running this clie
     assert.equal(servers.navisworks, undefined);
 });
 
-test('the tracked Claude settings enable the same entry', () => {
-    const enabled = json('.claude/settings.local.json').enabledMcpjsonServers;
-    assert.ok(enabled.includes(ENTRY));
-    assert.ok(!enabled.includes('navisworks'));
+// The Claude settings that enable the entry (.claude/settings.local.json) are generated on each machine
+// by the root's readiness --fix (CEMENGAL/CEM_Workspace#19), so they are ignored, never tracked, and no
+// test reads them. What the repo still owns: it keeps that file out of git, and its tracked .mcp.json
+// carries no entry under the old name.
+test('the per-machine Claude settings stay out of git, and .mcp.json drops the old entry name', () => {
+    const ignored = readFileSync(join(repo, '.gitignore'), 'utf8').split(/\r?\n/).map(line => line.trim());
+    assert.ok(ignored.includes('.claude/settings.local.json'));
+    assert.ok(!Object.keys(json('.mcp.json').mcpServers).includes('navisworks'));
 });
 
 test('the server names itself cem-navisworksmcp in serverInfo, the .dxt manifest and the npm package', () => {

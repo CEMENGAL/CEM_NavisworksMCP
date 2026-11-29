@@ -56,3 +56,5 @@ Thumbs.db
 *.dxt
 *.tmp
 *.swp
+.claude/settings.local.json
+.codex/
