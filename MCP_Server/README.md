@@ -12,7 +12,7 @@ It was created with **Visual Studio 2022** and targets **.NET Framework 4.8**.
 > (`CEM_NavisIAModeler`, `CEM_NavisIAModeler_Shared`, `CEM_NavisIAModeler_Ribbon`). In a Cemengal checkout
 > CEM_NavisworksAPI's ribbon hosts the server; the standalone bundle (`CEM_NavisIAModeler.bundle`, with
 > `Contents\v24`) is deployed only without it, by an MSBuild target that replaced the post-build events
-> below. See `../docs/index.md`.
+> below. The agent's knowledge is in its box on the CEM platform (`CEM_NavisworksMCP box: index.md`); see `../AGENTS.md`.
 
 - Each project defines a **Post-Build event**.  
 - After a successful build, the system automatically creates a **Navisworks bundle** in the Autodesk ApplicationPlugins directory of the current user:  
