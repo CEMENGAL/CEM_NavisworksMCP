@@ -1,0 +1,287 @@
+{
+  "formato": "cem-flujo/1",
+  "agente": "CEM_NavisworksMCP",
+  "titulo": "Preguntar a Navisworks desde un agente IA (AI Modeler)",
+  "que_hace": "Deja que un agente IA consulte y maneje el modelo abierto en Navisworks Manage 2027: cada herramienta que llama es una petición al AI Modeler, que la ejecuta dentro de Navisworks y devuelve el resultado al agente.",
+  "actores": {
+    "usuario": {"etiqueta": "Tú", "tipo": "persona"},
+    "agente": {"etiqueta": "Agente IA", "tipo": "modelo", "aclara": "El modelo del programa con el que hablas (Claude Code, Claude Desktop u otro cliente MCP): elige las herramientas y te contesta."},
+    "cliente": {"etiqueta": "Cliente MCP", "tipo": "codigo", "aclara": "El programa cem-navisworksmcp (MCP_Client/server), que el agente arranca en tu ordenador: convierte cada herramienta en una petición al AI Modeler."},
+    "modeler": {"etiqueta": "AI Modeler", "tipo": "codigo", "aclara": "El servidor CEM_NavisIAModeler, que corre dentro de Navisworks: recibe las peticiones y las ejecuta sobre el modelo abierto."}
+  },
+  "catalogos": {
+    "herramientas": {
+      "etiqueta": "Herramientas del agente",
+      "fuentes": [{"fichero": "MCP_Client/manifest.json", "elementos": "tools"}],
+      "id": "name",
+      "titulo": "description",
+      "detalle": [["Qué hace", "description"]],
+      "cobertura": "obligatoria"
+    }
+  },
+  "reglas_generales": [
+    {"actor": "modeler", "texto": "Solo escucha en este ordenador (127.0.0.1), rechaza cualquier petición de un navegador y no atiende ninguna petición sin la clave de acceso de su arranque, salvo la de estado de salud."},
+    {"actor": "modeler", "texto": "Ejecuta una sola petición a la vez, como un trabajo: nunca deja peticiones en cola detrás de otra en Navisworks."},
+    {"actor": "cliente", "texto": "Cada llamada a una herramienta termina en 45 s como mucho, por debajo de los 60 s que espera el programa del agente: devuelve el resultado o el trabajo que sigue en marcha."},
+    {"actor": "modeler", "texto": "Nunca escribe en ACC ni junto a sus DLL: su registro va a %TEMP%\\Cemengal\\NavisworksMCP, y los ajustes y la clave a tu carpeta de ajustes de Navisworks. El código que recibe y las capturas nunca se escriben en disco."}
+  ],
+  "pasos": [
+    {
+      "clave": "inicio",
+      "tipo": "inicio",
+      "titulo": "Inicio",
+      "que_es": "Lo que tiene que estar en marcha antes de la primera pregunta.",
+      "nodos": [
+        {
+          "clave": "arrancar-ai-modeler",
+          "tipo": "tarea",
+          "titulo": "Arrancar el AI Modeler",
+          "que_es": "El servidor dentro de Navisworks.",
+          "pasa": [
+            {"actor": "usuario", "texto": "Abres el modelo en Navisworks y pulsas Cemengal → AI → AI Modeler."},
+            {"actor": "modeler", "texto": "Escucha en el puerto guardado en tus ajustes (8765 si no hay ninguno) y escribe una clave de acceso nueva en tu carpeta de ajustes de Navisworks."},
+            {"actor": "modeler", "texto": "El botón queda pulsado y muestra el puerto mientras escucha."}
+          ],
+          "sale": "El AI Modeler escuchando, con su clave de este arranque."
+        },
+        {
+          "clave": "conectar-agente",
+          "tipo": "tarea",
+          "titulo": "Conectar el agente",
+          "que_es": "El cliente MCP en el programa del agente.",
+          "pasa": [
+            {"actor": "usuario", "texto": "Abres el programa del agente con el cliente registrado: cem-navisworksmcp-local en este repositorio, o la extensión .dxt en Claude Desktop."},
+            {"actor": "cliente", "texto": "Arranca y ofrece al agente sus quince herramientas, en el puerto 8765 salvo que se le dé otro."}
+          ],
+          "sale": "El agente con las herramientas de Navisworks."
+        }
+      ]
+    },
+    {
+      "clave": "pregunta",
+      "tipo": "paso",
+      "titulo": "Pregunta y herramienta",
+      "que_es": "Lo que pides, y la herramienta con que el agente lo resuelve.",
+      "nodos": [
+        {
+          "clave": "pedir",
+          "tipo": "tarea",
+          "titulo": "Pedir algo sobre el modelo",
+          "que_es": "Tu petición, en tus palabras.",
+          "pasa": [
+            {"actor": "usuario", "texto": "Le pides al agente lo que quieres saber o hacer en el modelo abierto."}
+          ],
+          "sale": "Tu petición."
+        },
+        {
+          "clave": "elegir-herramienta",
+          "tipo": "tarea",
+          "titulo": "Elegir la herramienta",
+          "que_es": "Qué herramienta llama el agente y con qué datos.",
+          "pasa": [
+            {"actor": "agente", "texto": "Para leer el modelo usa get_model_overview, get_units_and_tolerances, get_element_count_by_category, list_items_to_property, list_properties_for_item o get_property_distribution_by_category, que lee todas las propiedades y en un modelo grande tarda minutos."},
+            {"actor": "agente", "texto": "Para la selección de Navisworks usa get_current_selection_snapshot, apply_selection o clear_selection."},
+            {"actor": "agente", "texto": "Para buscar choques entre dos grupos de elementos usa run_simple_clash."},
+            {"actor": "agente", "texto": "Para ver el resultado usa take_screenshot: la vista 3D o la ventana entera de Navisworks."},
+            {"actor": "agente", "texto": "Para lo que ninguna otra herramienta hace escribe código C# y lo envía con send_code_to_navisworks."},
+            {"actor": "agente", "texto": "Para saber si Navisworks está ocupado o responde usa get_server_status."}
+          ],
+          "sale": "Una llamada a una herramienta, con sus datos."
+        },
+        {
+          "clave": "datos-completos",
+          "tipo": "rombo",
+          "titulo": "¿Lleva la llamada los datos que pide la herramienta?",
+          "decide": [
+            {"actor": "cliente", "texto": "Comprueba antes de enviar nada que estén los datos obligatorios: la categoría, la propiedad, los identificadores de los elementos, el código o el trabajo."}
+          ],
+          "opciones": [
+            {"respuesta": "sí", "sigue": "enviar"},
+            {"respuesta": "no", "salida": {"tipo": "vuelta", "vuelve_a": "elegir-herramienta", "titulo": "Faltan datos",
+              "pasa": [
+                {"actor": "cliente", "texto": "Devuelve al agente un error que nombra el dato que falta, sin llamar a Navisworks."},
+                {"actor": "agente", "texto": "Corrige la llamada."}
+              ]}}
+          ]
+        }
+      ]
+    },
+    {
+      "clave": "peticion",
+      "tipo": "paso",
+      "titulo": "Petición al AI Modeler",
+      "que_es": "La llamada viaja del cliente al AI Modeler, dentro de este ordenador.",
+      "nodos": [
+        {
+          "clave": "enviar",
+          "tipo": "tarea",
+          "titulo": "Enviar la petición",
+          "que_es": "Una petición por llamada.",
+          "pasa": [
+            {"actor": "cliente", "texto": "Lee otra vez la clave de acceso de tu carpeta de ajustes de Navisworks, para que un AI Modeler rearrancado no obligue a reiniciar el cliente."},
+            {"actor": "cliente", "texto": "Envía la petición al AI Modeler en localhost, con la clave, y espera su respuesta 30 s como mucho."}
+          ],
+          "sale": "La petición en el AI Modeler."
+        },
+        {
+          "clave": "responde",
+          "tipo": "rombo",
+          "titulo": "¿Contesta el AI Modeler?",
+          "decide": [
+            {"actor": "cliente", "texto": "Mira si llega a conectar con el AI Modeler y si este contesta dentro de los 30 s."}
+          ],
+          "opciones": [
+            {"respuesta": "sí", "sigue": "clave-valida"},
+            {"respuesta": "no", "salida": {"tipo": "parada", "titulo": "Navisworks no contesta",
+              "pasa": [
+                {"actor": "cliente", "texto": "Si no conecta, le dice al agente que pulse AI → AI Modeler en Navisworks o que revise el puerto; si conecta pero no contesta, que Navisworks puede tener un diálogo abierto o estar bloqueado."},
+                {"actor": "agente", "texto": "Te lo cuenta."},
+                {"actor": "usuario", "texto": "Arrancas el AI Modeler o atiendes Navisworks, y vuelves a pedirlo."}
+              ]}}
+          ]
+        },
+        {
+          "clave": "clave-valida",
+          "tipo": "rombo",
+          "titulo": "¿Lleva la clave de acceso de este arranque?",
+          "decide": [
+            {"actor": "modeler", "texto": "Rechaza una petición que venga de un navegador, y una sin la clave de su arranque, comparada en tiempo constante."}
+          ],
+          "opciones": [
+            {"respuesta": "sí", "sigue": "otro-trabajo"},
+            {"respuesta": "no", "salida": {"tipo": "parada", "titulo": "Petición rechazada",
+              "pasa": [
+                {"actor": "cliente", "texto": "Le dice al agente que no hay una clave válida y de qué fichero la lee."},
+                {"actor": "agente", "texto": "Te lo cuenta."},
+                {"actor": "usuario", "texto": "Compruebas que el agente corre con tu mismo usuario de Windows, o apagas y enciendes el AI Modeler."}
+              ]}}
+          ]
+        }
+      ]
+    },
+    {
+      "clave": "trabajo",
+      "tipo": "paso",
+      "titulo": "Un trabajo a la vez",
+      "que_es": "El AI Modeler ejecuta cada petición como un trabajo, de uno en uno, en el hilo de Navisworks. get_server_status, get_job_status y cancel_job contestan al momento, aunque haya un trabajo en marcha.",
+      "nodos": [
+        {
+          "clave": "otro-trabajo",
+          "tipo": "rombo",
+          "titulo": "¿Hay otro trabajo en marcha?",
+          "decide": [
+            {"actor": "modeler", "texto": "Mira si ya está ejecutando otra petición."}
+          ],
+          "opciones": [
+            {"respuesta": "no", "sigue": "ejecutar"},
+            {"respuesta": "sí", "salida": {"tipo": "vuelta", "vuelve_a": "elegir-herramienta", "titulo": "Navisworks ocupado",
+              "pasa": [
+                {"actor": "modeler", "texto": "La rechaza al momento, sin ejecutar nada, y nombra el trabajo en marcha y cuánto lleva."},
+                {"actor": "agente", "texto": "Espera ese trabajo con get_job_status o lo para con cancel_job, y después vuelve a enviar su llamada."}
+              ]}}
+          ]
+        },
+        {
+          "clave": "ejecutar",
+          "tipo": "tarea",
+          "titulo": "Ejecutar en Navisworks",
+          "que_es": "El trabajo sobre el modelo abierto.",
+          "pasa": [
+            {"actor": "modeler", "texto": "Ejecuta la petición en el hilo de Navisworks; un recorrido por los elementos del modelo cede el hilo cada 100 ms, para que Navisworks siga respondiendo y el trabajo se pueda parar."},
+            {"actor": "modeler", "texto": "Con apply_selection o clear_selection cambia la selección que ves en Navisworks."},
+            {"actor": "modeler", "texto": "Con run_simple_clash añade al documento una prueba de choques con su nombre, la ejecuta y cuenta los choques; la prueba queda en el documento."},
+            {"actor": "modeler", "texto": "Con send_code_to_navisworks compila el código C# fuera del hilo de Navisworks y lo ejecuta en él; ese código no puede ceder el hilo."},
+            {"actor": "modeler", "texto": "Con take_screenshot dibuja la vista 3D sin la interfaz, o captura la ventana entera de Navisworks, en memoria."}
+          ],
+          "sale": "El resultado del trabajo, o su error."
+        },
+        {
+          "clave": "termina-a-tiempo",
+          "tipo": "rombo",
+          "titulo": "¿Termina antes de que acabe la llamada?",
+          "decide": [
+            {"actor": "modeler", "texto": "Contesta con el resultado si el trabajo acaba en 20 s; si no, contesta que sigue en marcha, con su identificador."},
+            {"actor": "cliente", "texto": "Sigue el trabajo con get_job_status hasta agotar los 45 s de la llamada."}
+          ],
+          "opciones": [
+            {"respuesta": "sí", "sigue": "termina-bien"},
+            {"respuesta": "no", "salida": {"tipo": "vuelta", "vuelve_a": "termina-a-tiempo", "titulo": "Sigue en marcha",
+              "pasa": [
+                {"actor": "cliente", "texto": "Le dice al agente, como respuesta y no como error, que el trabajo sigue en Navisworks, cuánto lleva y cuántos elementos ha recorrido, y que no vuelva a enviarlo."},
+                {"actor": "agente", "texto": "Lo vuelve a esperar con get_job_status, o lo para con cancel_job."}
+              ]}}
+          ]
+        },
+        {
+          "clave": "termina-bien",
+          "tipo": "rombo",
+          "titulo": "¿Ha terminado bien?",
+          "decide": [
+            {"actor": "modeler", "texto": "Contesta con un código de error si los datos no valen, si el código C# no compila (con la línea del error) o falla al ejecutarse, o si el trabajo se canceló."}
+          ],
+          "opciones": [
+            {"respuesta": "sí", "sigue": "formar-respuesta"},
+            {"respuesta": "no", "salida": {"tipo": "vuelta", "vuelve_a": "elegir-herramienta", "titulo": "Error del trabajo",
+              "pasa": [
+                {"actor": "cliente", "texto": "Devuelve al agente el error con su código y su mensaje."},
+                {"actor": "agente", "texto": "Corrige la llamada o el código, o te explica por qué no puede."}
+              ]}}
+          ]
+        }
+      ]
+    },
+    {
+      "clave": "respuesta",
+      "tipo": "paso",
+      "titulo": "Respuesta",
+      "que_es": "El resultado vuelve al agente y a ti.",
+      "nodos": [
+        {
+          "clave": "formar-respuesta",
+          "tipo": "tarea",
+          "titulo": "Formar la respuesta",
+          "que_es": "Lo que lee el agente.",
+          "pasa": [
+            {"actor": "cliente", "texto": "Convierte el resultado en el texto que lee el agente: los datos en JSON; con send_code_to_navisworks, el valor devuelto, lo que escribió en consola, los avisos del compilador y los tiempos; con take_screenshot, la imagen PNG y su tamaño."}
+          ],
+          "sale": "La respuesta de la herramienta."
+        },
+        {
+          "clave": "contestar",
+          "tipo": "tarea",
+          "titulo": "Contestarte",
+          "que_es": "La respuesta a tu petición.",
+          "pasa": [
+            {"actor": "agente", "texto": "Con una o varias herramientas, te contesta a lo que pediste."},
+            {"actor": "usuario", "texto": "Lees la respuesta y ves en Navisworks lo que haya cambiado, como la selección o una prueba de choques nueva."}
+          ],
+          "sale": "Tu respuesta."
+        }
+      ]
+    },
+    {
+      "clave": "parar",
+      "tipo": "paso",
+      "titulo": "Parar el AI Modeler",
+      "que_es": "Cuando ya no lo necesitas.",
+      "nodos": [
+        {
+          "clave": "apagar",
+          "tipo": "tarea",
+          "titulo": "Apagar el AI Modeler",
+          "que_es": "El servidor deja de escuchar.",
+          "pasa": [
+            {"actor": "usuario", "texto": "Vuelves a pulsar AI → AI Modeler."},
+            {"actor": "modeler", "texto": "Deja de escuchar y anula la clave de acceso de este arranque."}
+          ],
+          "sale": "Navisworks sin el AI Modeler."
+        }
+      ]
+    },
+    {
+      "clave": "fin",
+      "tipo": "fin",
+      "titulo": "Fin"
+    }
+  ]
+}
